@@ -7,7 +7,7 @@
   "signed": false,
   "manual": "docs/JuiceFactory_Manual.pdf",
   "notes": [
-    "Tested on Windows. The macOS version has not been tried on a Mac yet."
+    "V1.0 tested on Windows, in Reaper. Previous versions ran on macOS without problems."
   ],
   "plugins": [
     {
