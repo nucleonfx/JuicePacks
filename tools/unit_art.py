@@ -156,7 +156,7 @@ def version():
 
 DESIGNED, BUILT = "Designed by Rutger @ Nucleon FX", "Built with Claude Opus 5.6"
 LEGAL, LINK = "Free software (AGPLv3), no warranty", "Source code and licence"
-PAGE = "https://github.com/rutgerockhorst/JuicePacks"          # opens with a click on LINK
+PAGE = "https://github.com/nucleonfx/JuicePacks"          # opens with a click on LINK
 def notice(): return f"Version {version()}  \u00b7  \u00a9 {YEAR} Rutger Ockhorst"
 
 def card(title, lines, soft, colour, line=None, border=None, foot=(), size=CARD, down=0, after=38):

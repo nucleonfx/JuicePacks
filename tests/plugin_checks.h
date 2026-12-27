@@ -198,7 +198,7 @@ template <class P> static void readoutOnPanel (P& p, const juce::String& who)
     panel.pointerDouble (w, 3000); check (panel.readoutNow() == start && lv (4000) == 100 && lv (4150) == 0, who + "readout: double-click shows the start value for 1 s", panel.readoutNow());
     panel.pointerWheel (w, 0.4f, 6000); check (panel.readoutNow() != start && lv (7000) == 100 && lv (7150) == 0, who + "readout: mouse wheel shows the new value for 1 s", panel.readoutNow());
     auto* card = dynamic_cast<rack::CardOverlay*> (panel.getChildComponent (panel.getNumChildComponents() - 1));
-    check (card != nullptr && cardLinkOpens (*card, "https://github.com/rutgerockhorst/JuicePacks"), who + "the link on the card opens the page of the project, a click beside it closes the card");
+    check (card != nullptr && cardLinkOpens (*card, "https://github.com/nucleonfx/JuicePacks"), who + "the link on the card opens the page of the project, a click beside it closes the card");
     check (hiddenKnobStays (panel, [&p] { return p.getPlain (0); }), who + "scrolling turns the knob, but not while SETTINGS or CREDITS is open");
     const bool byp = p.isBypassed(); panel.pointerDown (c, 10000); const bool a1 = lv (10000) == 0; panel.pointerUp (c, 10100); const bool a2 = lv (10100) == 0 && p.isBypassed() != byp; p.setBypassed (byp);
     panel.pointerDown (c, 11000); panel.pointerMove (c.translated (0.f, -20.f), 11050, false); const bool a3 = lv (11060) == 100; panel.pointerUp (c.translated (0.f, -20.f), 11100);

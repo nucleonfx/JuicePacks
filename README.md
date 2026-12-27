@@ -12,11 +12,11 @@ Five guitar effects, each a plugin of its own. VST®3 for Windows and macOS, Aud
 | Blueberry Hall | JF Blueberry Hall Reverb | natural reverb, from a small room to a cathedral | space |
 | Grape Escape | JF Grape Escape Ambient | ambient reverb: long pads, with a shimmer | ambient |
 
-The rack with four of these effects in one window is a separate plugin: [Juice Factory](https://github.com/rutgerockhorst/JuiceFactory).
+The rack with four of these effects in one window is a separate plugin: [Juice Factory](https://github.com/nucleonfx/JuiceFactory).
 
 ## Download and install
 
-Get the zip for your system from the [Releases page](https://github.com/rutgerockhorst/JuicePacks/releases).
+Get the zip for your system from the [Releases page](https://github.com/nucleonfx/JuicePacks/releases).
 
 - **Windows (Windows 10 or later, 64-bit):** copy the five `.vst3` folders to `C:\Program Files\Common Files\VST3`.
 - **macOS (10.15 or later, Apple silicon and Intel):** copy the five `.vst3` folders to `~/Library/Audio/Plug-Ins/VST3`. For Logic and GarageBand, copy the five `.component` files to `~/Library/Audio/Plug-Ins/Components`.
@@ -37,7 +37,7 @@ The manual ([PDF](docs/JuiceFactory_Manual.pdf), [HTML](docs/JuiceFactory_Manual
 
 ## Good to know
 
-- **Tested on Windows only**, in Reaper. The macOS version builds and passes its tests, but nobody has tried it on a Mac yet.
+- V1.0 tested on Windows, in Reaper. The macOS version builds and passes its tests; previous versions ran on macOS without problems.
 - Stereo or mono. The plugins add no latency.
 - There is no standalone program.
 

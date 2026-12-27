@@ -5,4 +5,4 @@ First public release. Five guitar effects, each a plugin of its own: Lime Out (n
 - V1.0 tested on Windows, in Reaper. Previous versions ran on macOS without problems.
 - The manual is in the zip.
 
-The rack with four of these effects in one window is a separate plugin: [Juice Factory](https://github.com/rutgerockhorst/JuiceFactory).
+The rack with four of these effects in one window is a separate plugin: [Juice Factory](https://github.com/nucleonfx/JuiceFactory).
