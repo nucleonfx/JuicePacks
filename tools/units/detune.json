@@ -1,0 +1,13 @@
+{
+ "id": "detune",
+ "title": "LEMON TWIST",
+ "shortTitle": "DETUNE",
+ "palette": {"halo": "#ffd23a", "line": "#f2d21b", "softKey": "#c9a93c", "key": "#c9c9c4", "keyInk": "#26262a"},
+ "knobShown": 0.4,
+ "readout": {"widest": "100 %", "shown": "40 %"},
+ "rows": [["PITCH L", "+9 CT"], ["PITCH R", "-9 CT"], ["WINDOW", "50 MS"], ["LOW CUT", "100 HZ"]],
+ "soft": ["L", "R", "WIN", "CUT"],
+ "extraKey": {"label": "+/-"},
+ "product": "JF Lemon Twist Detune",
+ "card": {"top": "STEREO DETUNE", "lines": ["Two voices:", "one sharp and one flat"]}
+}

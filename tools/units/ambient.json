@@ -1,0 +1,13 @@
+{
+ "id": "ambient",
+ "title": "GRAPE ESCAPE",
+ "shortTitle": "AMBIENT",
+ "palette": {"halo": "#b42dff", "line": "#b42dff", "softKey": "#8d3cc4", "key": "#8d3cc4", "keyInk": "#f4f4f0"},
+ "knobShown": 0.41,
+ "readout": {"widest": "100 %", "shown": "41 %"},
+ "rows": [["DECAY", "9.0 S"], ["TONE", "55 %"], ["MOD", "45 %"], ["SHIMMER", "0 %"]],
+ "soft": ["DCY", "TON", "MOD", "SHM"],
+ "extraKey": {"label": "."},
+ "product": "JF Grape Escape Ambient",
+ "card": {"top": "AMBIENT REVERB", "lines": ["A long, moving pad", "behind your playing"]}
+}

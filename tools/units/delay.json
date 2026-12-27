@@ -1,0 +1,13 @@
+{
+ "id": "delay",
+ "title": "CHERRY ECHO",
+ "shortTitle": "DELAY",
+ "palette": {"halo": "#ff2740", "line": "#ff2740", "softKey": "#b8283a", "key": "#b8283a", "keyInk": "#f4f4f0"},
+ "knobShown": 0.2,
+ "readout": {"widest": "100 %", "shown": "20 %"},
+ "rows": [["TIME", "1/4  500 MS"], ["FEEDBACK", "35 %"], ["TONE", "70 %"], ["MODE", "NORMAL"]],
+ "soft": ["TIM", "FBK", "TON", "MDE"],
+ "extraKey": {"label": "."},
+ "product": "JF Cherry Echo Delay",
+ "card": {"top": "CREATIVE DELAY", "lines": ["From dirty tape", "to clean digital delay"]}
+}

@@ -1,0 +1,13 @@
+{
+ "id": "space",
+ "title": "BLUEBERRY HALL",
+ "shortTitle": "SPACE",
+ "palette": {"halo": "#2f7dff", "line": "#2f7dff", "softKey": "#3a6fc9", "key": "#3a6fc9", "keyInk": "#f4f4f0"},
+ "knobShown": 0.21,
+ "readout": {"widest": "100 %", "shown": "21 %"},
+ "rows": [["DECAY", "1.8 S"], ["SIZE", "60 %"], ["PRE-DELAY", "20 MS"], ["TONE", "60 %"]],
+ "soft": ["DCY", "SIZ", "PRE", "TON"],
+ "extraKey": {"label": "."},
+ "product": "JF Blueberry Hall Reverb",
+ "card": {"top": "NATURAL REVERB", "lines": ["From a small room", "to a cathedral"]}
+}

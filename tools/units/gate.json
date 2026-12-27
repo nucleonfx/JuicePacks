@@ -1,0 +1,13 @@
+{
+ "id": "gate",
+ "title": "LIME OUT",
+ "shortTitle": "GATE",
+ "palette": {"halo": "#86f02c", "line": "#86f02c", "softKey": "#5fa02a", "key": "#5fa02a", "keyInk": "#f4f4f0"},
+ "knobShown": 0.3,
+ "readout": {"widest": "-65 dB", "shown": "-65 dB"},
+ "rows": [["HOLD", "10 MS"], ["RELEASE", "50 MS"], ["RANGE", "50 DB"], ["HUM CUT", "100 HZ"]],
+ "soft": ["HLD", "REL", "RNG", "CUT"],
+ "extraKey": {"label": "+/-", "greyed": true},
+ "product": "JF Lime Out Gate",
+ "card": {"top": "NOISE GATE", "lines": ["Silence between", "your notes"]}
+}

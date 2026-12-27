@@ -1,0 +1,21 @@
+Juice Packs 1.0
+Unsigned: your system may warn about it (see below). The manual is JuiceFactory_Manual.pdf.
+
+WINDOWS (Windows 10 or later, 64-bit)
+Copy the five folders that end in .vst3 to
+  C:\Program Files\Common Files\VST3
+and rescan plugins in your host. They are listed under Nucleon FX.
+
+MACOS (10.15 or later, Apple silicon and Intel)
+From the folder VST3, copy the five folders that end in .vst3 to
+  ~/Library/Audio/Plug-Ins/VST3
+From the folder AU, copy the five folders that end in .component to
+  ~/Library/Audio/Plug-Ins/Components   (Logic, GarageBand)
+The plugins are not signed or notarised, so macOS blocks them. Run these lines once in Terminal, then rescan:
+  for p in "JF Lime Out Gate" "JF Lemon Twist Detune" "JF Cherry Echo Delay" "JF Blueberry Hall Reverb" "JF Grape Escape Ambient"; do xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"$p.vst3"; done
+  for p in "JF Lime Out Gate" "JF Lemon Twist Detune" "JF Cherry Echo Delay" "JF Blueberry Hall Reverb" "JF Grape Escape Ambient"; do xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"$p.component"; done
+
+LICENCE AND SOURCE CODE
+Copyright (C) 2026 Rutger Ockhorst (Nucleon FX)
+Free software under the GNU Affero General Public License, version 3 (see LICENSE), without any warranty.
+Source code of this version: https://github.com/rutgerockhorst/JuicePacks/tree/v1.0
