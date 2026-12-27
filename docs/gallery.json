@@ -1,0 +1,84 @@
+{
+  "download_note": "One download holds all five Juice Packs plugins. Copy the ones you want.",
+  "formats": [
+    "VST3",
+    "AU"
+  ],
+  "signed": false,
+  "manual": "docs/JuiceFactory_Manual.pdf",
+  "notes": [
+    "Tested on Windows. The macOS version has not been tried on a Mac yet."
+  ],
+  "plugins": [
+    {
+      "order": 2,
+      "name": "Lime Out",
+      "file": "JF Lime Out Gate",
+      "description": "Noise gate that silences hum and hiss between your notes.",
+      "about": "Turn the knob up until the noise stops, then a touch further. Lime Out can also listen to your clean guitar while it silences the amp; the manual shows how to set that up in Reaper.",
+      "tags": [
+        "gate",
+        "noise gate",
+        "guitar"
+      ],
+      "picture": "docs/gallery/lime-out.png",
+      "audio": "docs/gallery/lime-out.mp3"
+    },
+    {
+      "order": 3,
+      "name": "Lemon Twist",
+      "file": "JF Lemon Twist Detune",
+      "description": "Stereo detune: two extra voices make the guitar wide, one sharp and one flat.",
+      "about": "A few cents thickens the sound, more makes it wide, and a lot is really out of tune. The low cut keeps bass out of the voices, so low notes stay tight.",
+      "tags": [
+        "detune",
+        "stereo",
+        "guitar"
+      ],
+      "picture": "docs/gallery/lemon-twist.png",
+      "audio": "docs/gallery/lemon-twist.mp3"
+    },
+    {
+      "order": 4,
+      "name": "Cherry Echo",
+      "file": "JF Cherry Echo Delay",
+      "description": "Delay, from dirty tape to clean digital, in time with your song or free.",
+      "about": "Normal, ping-pong, golden and dotted repeats. Each can also duck: the repeats step back while you play.",
+      "tags": [
+        "delay",
+        "tape",
+        "guitar"
+      ],
+      "picture": "docs/gallery/cherry-echo.png",
+      "audio": "docs/gallery/cherry-echo.mp3"
+    },
+    {
+      "order": 5,
+      "name": "Blueberry Hall",
+      "file": "JF Blueberry Hall Reverb",
+      "description": "Natural reverb, from a small room to a cathedral.",
+      "about": "Set how long it rings, how far away the walls are, and whether the room has curtains or stone.",
+      "tags": [
+        "reverb",
+        "room",
+        "guitar"
+      ],
+      "picture": "docs/gallery/blueberry-hall.png",
+      "audio": "docs/gallery/blueberry-hall.mp3"
+    },
+    {
+      "order": 6,
+      "name": "Grape Escape",
+      "file": "JF Grape Escape Ambient",
+      "description": "Ambient reverb: a long, moving pad behind your playing, with a shimmer.",
+      "about": "The pad swells in slowly and can hang on for up to a minute. Shimmer adds the octave above, again and again.",
+      "tags": [
+        "reverb",
+        "ambient",
+        "shimmer"
+      ],
+      "picture": "docs/gallery/grape-escape.png",
+      "audio": "docs/gallery/grape-escape.mp3"
+    }
+  ]
+}
