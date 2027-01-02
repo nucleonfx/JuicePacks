@@ -1,6 +1,6 @@
 // UnitEditor.h - generic front panel of a unit (native JUCE, renders headlessly). Everything comes from the unit's layout.json and 2x art
 // (tools/unit_art.py); drawn in code: the lit halo (amount; dimmed while a gate is shut, more so while bypassed), the dimple at the knob angle, the
-// centre hover highlight, the hold glow, the knob readout (rack::Readout), LCD characters, key pressed states.
+// centre hover highlight, the hold glow, the knob readout (rack::Readout), the lamp of a compressor, LCD characters, key pressed states.
 // Interaction (rack::KnobGesture): click the centre = bypass, hold = SETTINGS, drag = amount, double-click the wheel = default, click the name =
 // CREDITS. SETTINGS closes with CXL (nothing typed), Esc, a click on its title or a click outside the controls area (rack::SettingsArea). There a
 // click on a line of the display is the push button of that line, and so is a click on a short name in its bottom line.
@@ -128,6 +128,9 @@ private:
     Readout readout;
     GlyphText letters;
     struct { juce::Rectangle<float> box; float radius = 6, line = 1, size = 19, baseline = 363.5f; juce::Colour fill, ink; } ro;
+    struct { float x = 0, y = 0, r = 0; } lamp;       // r = 0: this unit has none
+    float lampLevel() const;                          // 0 = dark, 1 = full
+    float lastLamp = 0;
     float lastReadout = 0, testReadoutLevel = -1;
     juce::Colour halo { 0xffffd23a };
     float lastAmount = -1, testHoldProgress = -1;

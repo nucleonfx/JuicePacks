@@ -30,6 +30,7 @@ public:
     virtual bool isBypassed() const = 0;
     virtual void setBypassed (bool) = 0;                          // one change gesture
     virtual bool signalOpen() const = 0;                          // false while a gate is shut: the halo dims
+    virtual float working() const { return 0.f; }                 // how much a compressor turns down, 0 to 1: the lamp
     virtual double tempo() const = 0;                             // BPM last received from the DAW, 0 = never (rows that show a note value)
     // size of a single plugin's window, 1 = as designed; saved with the project. In the rack the window is not the unit's.
     virtual float windowScale() const { return 1.f; }

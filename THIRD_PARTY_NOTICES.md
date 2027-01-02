@@ -1,6 +1,6 @@
 # Third-party notices
 
-Juice Packs is copyright (C) 2026 Rutger Ockhorst (Nucleon FX) and licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`, see `LICENSE`). It is built with the parts below. The source code of JUCE and of everything it bundles is in the [JUCE repository, tag 8.0.18-security](https://github.com/juce-framework/JUCE/tree/8.0.18-security).
+Juice Factory is copyright (C) 2026-2027 Nucleon FX and licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`, see `LICENSE`). It is built with the parts below. The source code of JUCE and of everything it bundles is in the [JUCE repository, tag 8.0.18-security](https://github.com/juce-framework/JUCE/tree/8.0.18-security).
 
 | Part | Used for | Licence |
 |---|---|---|

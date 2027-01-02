@@ -27,6 +27,9 @@
 //
 // Optional: an Engine with `bool isOpen() const` (gate; callable from any thread) tells the panel when it is shut: the halo dims.
 //
+// Optional: an Engine with `float working() const` (compressor; callable from any thread) says how much it turns the sound down: 0 = not at all,
+// 0.5 = to half. The panel shows it with a lamp, if the unit's art has one ("lamp" in tools/units/<id>.json).
+//
 // Optional: an Engine with `void processKeyed (const float* inL, const float* inR, const float* keyL, const float* keyR,
 // float* outL, float* outR, int n)` can listen to a second signal (gate: key / sidechain). Only then does the plugin get a
 // second input bus, "Key". The runner calls processKeyed while the host has that bus switched on, process otherwise. Hosts
@@ -78,7 +81,7 @@ struct RowState
 // The rules of such a row. Functions that return false: "this does nothing here", the state is then not used.
 struct RowRules
 {
-    int param2;                                       // the row's second host parameter
+    int param2;                                       // the row's second host parameter; the row's own one again = there is no second
     int maxDigits;                                    // 1 to 4 typed digits
     std::string (*text)  (const RowState&);           // right part of the LCD line, unit included
     bool        (*enter) (int number, RowState&);     // a typed whole number
@@ -141,6 +144,11 @@ template <class Engine, class = void> struct HasOpenSignal : std::false_type {};
 template <class Engine>
 struct HasOpenSignal<Engine, std::void_t<decltype (static_cast<bool> (std::declval<const Engine&>().isOpen()))>> : std::true_type {};
 
+// true if the unit's engine has working(), i.e. shows how hard it works (compressor)
+template <class Engine, class = void> struct HasWorkSignal : std::false_type {};
+template <class Engine>
+struct HasWorkSignal<Engine, std::void_t<decltype (static_cast<float> (std::declval<const Engine&>().working()))>> : std::true_type {};
+
 // true if the unit's engine has processKeyed, i.e. can listen to a key (sidechain) input
 template <class Engine, class = void> struct HasKeyInput : std::false_type {};
 template <class Engine>
@@ -198,7 +206,7 @@ struct ContractCheck
             const auto& u = *row.rules;
             if (u.param2 < 1 || u.param2 >= M::kNumParams || ! M::param (u.param2).integer) return std::string ("second parameter of row ") + row.lcdName;
             for (int q = 0; q < M::kNumRows; ++q)
-                if (M::row (q).param == u.param2 || (q != r && M::row (q).rules != nullptr && M::row (q).rules->param2 == u.param2)) return "two rows for one parameter";
+                if ((q != r && M::row (q).param == u.param2) || (q != r && M::row (q).rules != nullptr && M::row (q).rules->param2 == u.param2)) return "two rows for one parameter";
             if (u.maxDigits < 1 || u.maxDigits > 4 || u.text == nullptr || u.enter == nullptr || u.step == nullptr || u.point == nullptr)
                 return std::string ("rules of row ") + row.lcdName;
         }

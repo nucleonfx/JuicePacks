@@ -30,7 +30,7 @@ static float play (juce::AudioPluginInstance& p, float mainLevel, float keyLevel
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui; juce::VST3PluginFormat format;
-    struct Want { const char* category; int params, inputs; }; const std::map<juce::String, Want> wants { { "Juice Factory", { "Fx", 28, 1 } }, { "JF Lemon Twist Detune", { "Pitch Shift", 6, 1 } }, { "JF Lime Out Gate", { "Dynamics", 6, 2 } }, { "JF Blueberry Hall Reverb", { "Reverb", 6, 1 } }, { "JF Grape Escape Ambient", { "Reverb", 6, 1 } }, { "JF Cherry Echo Delay", { "Delay", 8, 1 } } };
+    struct Want { const char* category; int params, inputs; }; const std::map<juce::String, Want> wants { { "Juice Factory", { "Fx", 28, 1 } }, { "JF Lemon Twist Detune", { "Pitch Shift", 6, 1 } }, { "JF Lime Out Gate", { "Dynamics", 6, 2 } }, { "JF Pear Pressure Compressor", { "Dynamics", 6, 1 } }, { "JF Strawberry Shake Chorus", { "Modulation", 6, 1 } }, { "JF Mango Sway Phaser-Flanger", { "Modulation", 6, 1 } }, { "JF Blueberry Hall Reverb", { "Reverb", 6, 1 } }, { "JF Grape Escape Ambient", { "Reverb", 6, 1 } }, { "JF Cherry Echo Delay", { "Delay", 8, 1 } } };
     for (int a = 1; a < argc; ++a)
     {
         const juce::String path = juce::File::getCurrentWorkingDirectory().getChildFile (juce::String::fromUTF8 (argv[a])).getFullPathName();
@@ -66,7 +66,7 @@ int main (int argc, char** argv)
             check (at == 19200, who + "follows the host's tempo, to the sample", juce::String (at)); juce::StringArray sync; for (auto* q : p->getParameters()) if (q->getName (64) == "Sync") for (int k = 0; k < 9; ++k) sync.add (q->getText ((float) k / 8.f, 16));
             check (sync.joinIntoString (" ") == "Off 1/16 1/8T 1/8 1/4T 1/8. 1/4 1/4. 1/2", who + "the host sees the note values as words", sync.joinIntoString (" ")); p->setPlayHead (nullptr);
         }
-        std::unique_ptr<juce::AudioProcessorEditor> ed (p->hasEditor() ? p->createEditorIfNeeded() : nullptr); check (ed != nullptr, who + "has a panel");
+        std::unique_ptr<juce::AudioProcessorEditor> ed (p->hasEditor() ? p->createEditorAndMakeActive() : nullptr); check (ed != nullptr, who + "has a panel");
     }
     std::printf ("%d passed, %d failed\n", passed, failed); return failed == 0 ? 0 : 1;
 }

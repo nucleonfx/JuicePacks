@@ -65,6 +65,7 @@ UnitPanel::UnitPanel (UnitHost& h, std::shared_ptr<UnitResources> rs) : host (h)
     ro.box = UnitResources::rect (O); ro.radius = (float) O["radius"]; ro.line = (float) O["line"];
     ro.size = (float) O["size"]; ro.baseline = (float) O["baseline"]; ro.fill = colourOf (O["fill"]); ro.ink = colourOf (O["ink"]);
     readout.lingerMs = (double) O["lingerMs"]; readout.fadeMs = (double) O["fadeMs"];
+    if (const auto& l = L["lamp"]; l.isObject()) lamp = { (float) l["x"], (float) l["y"], (float) l["r"] };
     const auto n = UnitResources::rect (L["nameHotspot"]);
     c.name = { n.getX(), n.getY(), n.getWidth(), n.getHeight() };
     setOpaque (! res->inRack());
@@ -121,6 +122,15 @@ void UnitPanel::paint (juce::Graphics& g)
     if (! host.isBypassed()) g.setOpacity (1.f);
     res->draw (g, res->dimple, { fx - half, fy - half, 2 * half, 2 * half }, isShowing());
 
+    if (const float level = lampLevel(); level > 0.f)     // the unlit lamp is in the picture
+    {
+        const float glow = 2.7f * lamp.r;
+        g.setGradientFill ({ halo.withAlpha (.55f * level), lamp.x, lamp.y, halo.withAlpha (0.f), lamp.x + glow, lamp.y, true });
+        g.fillEllipse (lamp.x - glow, lamp.y - glow, 2 * glow, 2 * glow);
+        g.setColour (halo.interpolatedWith (juce::Colours::white, .25f * level).withAlpha (level));
+        g.fillEllipse (lamp.x - lamp.r, lamp.y - lamp.r, 2 * lamp.r, 2 * lamp.r);
+    }
+
     if (settingsView->isVisible()) return;
     drawReadout (g, testReadoutLevel >= 0.f ? testReadoutLevel : readout.level (now()));
     // centre hover highlight: a faint disc over the click zone
@@ -153,6 +163,14 @@ void UnitPanel::drawReadout (juce::Graphics& g, float level) const
     g.setColour (ro.fill.withAlpha (level));  g.fillRoundedRectangle (ro.box, ro.radius);
     g.setColour (halo.withAlpha (level));     g.drawRoundedRectangle (ro.box, ro.radius, ro.line);
     g.setColour (ro.ink.withAlpha (level));   letters.draw (g, text, ro.box.getCentreX(), ro.baseline, ro.size);
+}
+
+// dark below 1 dB, full from 12 dB on, in 32 steps so that the panel is not drawn again for nothing
+float UnitPanel::lampLevel() const
+{
+    if (lamp.r <= 0.f || host.isBypassed()) return 0.f;
+    const float down = -20.f * std::log10 (juce::jmax (0.01f, 1.f - host.working()));
+    return std::round (32.f * juce::jlimit (0.f, 1.f, (down - 1.f) / 11.f)) / 32.f;
 }
 
 void UnitPanel::mouseMove (const juce::MouseEvent& e)
@@ -230,6 +248,8 @@ void UnitPanel::refresh()
     const bool b = host.isBypassed(), o = host.signalOpen();
     if (! juce::exactlyEqual (m, lastAmount) || b != lastBypass || o != lastOpen) { lastAmount = m; lastBypass = b; lastOpen = o; repaint(); }
     if (settingsView->isVisible()) settingsView->refresh();
+    const float w = lampLevel();
+    if (! juce::exactlyEqual (w, lastLamp)) { lastLamp = w; const float e = 3.f * lamp.r; repaint (juce::Rectangle<float> (lamp.x - e, lamp.y - e, 2 * e, 2 * e).getSmallestIntegerContainer()); }
     const float v = readout.level (now());                 // until it has faded out
     if (! juce::exactlyEqual (v, lastReadout)) { lastReadout = v; repaint (ro.box.expanded (2.f).getSmallestIntegerContainer()); }
 }

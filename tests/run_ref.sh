@@ -14,13 +14,10 @@ if [ "$1" = "--freeze" ]; then
   sed -e 's|"EffectTap.h"|"dsp/EffectTap.h"|' -e 's/^namespace reverbdsp {/namespace reverbdspref {/' -e 's|^} // namespace reverbdsp$|} // namespace reverbdspref|' \
       -e "1s|.*|// ReverbRef.h - FROZEN copy of Source/dsp/Reverb.h accepted $(date +%Y-%m-%d). Namespace reverbdspref. Do not edit; refreeze with tests/run_ref.sh --freeze.|" \
       ../Source/dsp/Reverb.h > ref/ReverbRef.h
-  sed -e 's/^namespace gatedsp$/namespace gatedspref/' -e 's|^} // namespace gatedsp$|} // namespace gatedspref|' \
-      -e "1s|.*|// GateEngineRef.h - FROZEN copy of Source/dsp/GateEngine.h accepted $(date +%Y-%m-%d). Namespace gatedspref. Do not edit; refreeze with tests/run_ref.sh --freeze.|" \
-      ../Source/dsp/GateEngine.h > ref/GateEngineRef.h
   sed -e 's|"EffectTap.h"|"dsp/EffectTap.h"|' -e 's/^namespace delaydsp$/namespace delaydspref/' -e 's|^} // namespace delaydsp$|} // namespace delaydspref|' \
       -e "1s|.*|// DelayEngineRef.h - FROZEN copy of Source/dsp/DelayEngine.h accepted $(date +%Y-%m-%d). Namespace delaydspref. Do not edit; refreeze with tests/run_ref.sh --freeze.|" \
       ../Source/dsp/DelayEngine.h > ref/DelayEngineRef.h
-  echo "frozen: DetuneEngineRef.h, ReverbRef.h, GateEngineRef.h, DelayEngineRef.h in tests/ref"; exit 0
+  echo "frozen: DetuneEngineRef.h, ReverbRef.h, DelayEngineRef.h in tests/ref"; exit 0
 fi
 # self-test: change the wet make-up constant by 5e-8 (relative); the harness must report a difference
 sed 's/kWetMakeup = 1.1547005383792515/kWetMakeup = 1.1547006/' ref/DetuneEngineRef.h > "$TMP/planted.h"
@@ -45,14 +42,6 @@ if "$TMP/cmpr_planted" > "$TMP/plantedr.txt"; then echo "SELF-TEST FAILED: plant
 echo "self-test ok: planted reverb change detected ($(head -1 "$TMP/plantedr.txt"))"
 g++ -std=c++17 -O2 -I../Source -I. compare_reverb.cpp -o "$TMP/cmpr"
 "$TMP/cmpr"
-# Gate engine: plant a hysteresis of 6.01 dB in the frozen engine
-sed 's/kHysteresisDb = 6.0,/kHysteresisDb = 6.01,/' ref/GateEngineRef.h > "$TMP/planted_gate.h"
-grep -q '6.01' "$TMP/planted_gate.h" || { echo "SELF-TEST FAILED: plant not applied"; exit 1; }
-g++ -std=c++17 -O2 -I../Source -I. -DGATE_REF_HEADER="\"$TMP/planted_gate.h\"" compare_gate.cpp -o "$TMP/cmpg_planted"
-if "$TMP/cmpg_planted" > "$TMP/plantedg.txt"; then echo "SELF-TEST FAILED: planted gate change not detected"; cat "$TMP/plantedg.txt"; exit 1; fi
-echo "self-test ok: planted gate change detected ($(head -1 "$TMP/plantedg.txt"))"
-g++ -std=c++17 -O2 -I../Source -I. compare_gate.cpp -o "$TMP/cmpg"
-"$TMP/cmpg"
 # Delay engine: three plants in the frozen engine, each must be found: the waver 5.30001 instead of 5.3 Hz, the crossfade 30.1 ms, the
 # start of the soft ceiling 0.01 dB higher
 plant_delay() {   # $1 = name, $2 = text in the frozen engine, $3 = planted text

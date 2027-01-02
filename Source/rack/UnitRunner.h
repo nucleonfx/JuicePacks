@@ -109,6 +109,12 @@ public:
         if constexpr (HasOpenSignal<typename M::Engine>::value) return engine.isOpen();
         else return true;
     }
+    // how much a compressor turns the sound down, 0 to 1; units without that signal: 0. Any thread.
+    float working() const
+    {
+        if constexpr (HasWorkSignal<typename M::Engine>::value) return engine.working();
+        else return 0.f;
+    }
     typename M::Engine& getEngine() { return engine; }
 
 private:

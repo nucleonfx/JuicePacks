@@ -1,24 +1,16 @@
 #!/usr/bin/env python3
 """Drawing and geometry of one effect: wheel, ring, dimple, SETTINGS screen, readout, card, and the two generated fonts.
-Makes the art of the single plugins.
+tools/juice_art.py makes the art of the rack with it.
 
 The unit file tools/units/<id>.json: file name = name in the code; id = host ID, never change it; title (on the panel), shortTitle, product (name in the DAW), palette (halo = ring and
-hold glow; line = frame and card; softKey = the four keys under the LCD; key / keyInk = the right-hand column of the keypad), knobShown (the start
+hold glow; line = frame and card; softKey = the four keys under the LCD; key / keyInk = the right-hand column of the keypad), lamp (true: a lamp in the corner, for a unit that says how hard it works), knobShown (the start
 value, for the previews), readout ("widest" sets the width of its box, "shown" = the start value), rows / soft (LCD text of the previews),
 extraKey (bottom left key: "+/-" for rows with a sign, "." for rows with a decimal; "greyed": true = drawn dark and without function),
 card (type of effect, two lines about the sound). Checked against the module by tests/unit_test.cpp.
 The version on the cards comes from project (... VERSION ...) in CMakeLists.txt.
 
-Writes, for the unit file <name>.json:
-  Resources/<name>/layout.json          geometry and interaction data the panel reads (wheel, halo, dimple, hotspots, LCD, keys, card)
-  Resources/<name>/art/panel@2x.png     main panel: frame + title, halo track, wheel without the dimple
-  Resources/<name>/art/dimple@2x.png    dimple sprite (lit from above: one sprite for every knob position)
-  Resources/<name>/art/settings@2x.png  SETTINGS screen: frame + title, LCD with unlit cells, soft keys, keypad
-  Resources/<name>/art/credits@2x.png   the card, with a margin for its shadow
-  Source/rack/LcdFont.h, ReadoutFont.h   the two generated fonts, shared by all
-  docs/build/<name>_*.png               full compositions to compare with the headless editor renders (not in the repository)
 Drawn by the editor: lit halo, dimple, centre hover, hold glow, knob readout, LCD characters and highlighted row, pressed keys.
-Usage: python3 tools/unit_art.py [name ...]   (default: all; needs cairocffi, numpy; fonts TeX Gyre Adventor and Montserrat)
+Used by tools/juice_art.py; it writes nothing by itself.
 """
 import glob, json, math, os, re, sys
 import cairocffi as cairo
@@ -38,6 +30,7 @@ KP_H = len(KEYPAD) * 38 - 12              # keypad height (keys 26, pitch 38)
 INTERACTION = dict(holdMs=200, hotspotScreenPx=26, dragThreshold=3, dragPxFull=250, wheelStep=0.1, hoverAlpha=0.07, settingsFadeMs=120,
                    keyRepeat=dict(delayMs=400, intervalMs=65),   # +1 / -1 held in SETTINGS
                    holdGlow=dict(rScreenPx=30, layers=[[12, .10], [8, .16], [4, .35]]))
+LAMP = dict(x=W - 42, y=58, r=5.5)       # of a compressor; the editor draws the light
 # knob readout: the text is centred in the box.
 READOUT = dict(y=343, h=27, pad=10, radius=6, line=1.1, size=19, fill="#0c0c0d", ink="#f4f4f0", lingerMs=1000, fadeMs=150)
 READOUT_CHARS = " %-0123456789<>ABDEFLNOPRSUVd"   # readout, and the button labels of Juice Factory
@@ -77,10 +70,19 @@ def panel(with_moving=False):
     p.ring(CX, CY, R)
     if with_moving: p.ring(CX, CY, R, value)
     p.wheel(CX, CY, R)
+    if U.get("lamp"): lamp(p, with_moving)
     if with_moving:
         a = math.radians(-135 + 270 * value)
         cap_dimple(p, CX + R * KNOB["pos"] * math.sin(a), CY - R * KNOB["pos"] * math.cos(a), R * KNOB["size"])
     return p
+
+def lamp(p, lit):
+    """dark glass in a thin ring; lit only in the previews"""
+    c = p.x; x, y, r = LAMP["x"], LAMP["y"], LAMP["r"]; col = hexc(U["palette"]["halo"])[:3]
+    if lit:
+        g = cairo.RadialGradient(x, y, 0, x, y, 2.7 * r); g.add_color_stop_rgba(0, *col, .55); g.add_color_stop_rgba(1, *col, 0); c.arc(x, y, 2.7 * r, 0, 2 * math.pi); c.set_source(g); c.fill()
+    c.arc(x, y, r + 1.2, 0, 2 * math.pi); c.set_source_rgb(.03, .03, .03); c.fill_preserve(); c.set_source_rgba(1, 1, 1, .16); c.set_line_width(.8); c.stroke()
+    c.arc(x, y, r, 0, 2 * math.pi); c.set_source_rgb(*(col if lit else [.05 + .13 * v for v in col])); c.fill()
 
 def cap_dimple(p, fx, fy, fr):
     """Indicator cup (face 127 units): soft shadow, dark ring, diagonal-lit rim (same light as the
@@ -148,7 +150,7 @@ CARD = dict(w=304, h=238, margin=24, dim=.45)               # margin: room for t
 CARD_SINGLE = dict(CARD, h=320)                             # the single plugins have the maker, the version and the licence on it
 INK, SOFT = "#f4f4f0", "#b9b9bd"
 HELP = ["Click the centre: on / off", "Hold the centre: settings"]
-YEAR = 2026
+YEAR = "2026-2027"
 
 def version():
     v = re.search(r"project\s*\([^)]*VERSION\s+([0-9.]+)", open(os.path.join(ROOT, "CMakeLists.txt")).read()).group(1).split(".")
@@ -156,8 +158,7 @@ def version():
 
 DESIGNED, BUILT = "Designed by Rutger @ Nucleon FX", "Built with Claude Opus 5.6"
 LEGAL, LINK = "Free software (AGPLv3), no warranty", "Source code and licence"
-PAGE = "https://github.com/nucleonfx/JuicePacks"          # opens with a click on LINK
-def notice(): return f"Version {version()}  \u00b7  \u00a9 {YEAR} Rutger Ockhorst"
+def notice(): return f"Version {version()}  \u00b7  \u00a9 {YEAR} Nucleon FX"
 
 def card(title, lines, soft, colour, line=None, border=None, foot=(), size=CARD, down=0, after=38):
     """title: a text, or a function (painter, middle, baseline) that draws it. line: colour of the outline, or border: a function that draws it.
@@ -187,9 +188,6 @@ def link_of(size, page):
     """for the layout: where the link is on the card (margin included), and what it opens"""
     return dict(x=size["margin"] + size["w"] / 2 - LINK_W / 2 - 8, y=foot_top(size, 1) - 15, w=LINK_W + 16, h=22, url=page)
 
-def single_card():
-    line = U["palette"]["line"]; q = U["card"]
-    return card(q["top"], q["lines"], HELP, line, line, foot=[DESIGNED, BUILT, notice(), LEGAL, LINK], size=CARD_SINGLE, down=-7, after=34)
 def font_header():
     chars = sorted(pt.F.keys())
     out = ["// LcdFont.h - GENERATED by tools/unit_art.py from the 5x7 table in tools/painter.py. Do not edit.",
@@ -250,28 +248,8 @@ def layout_of(unit_file, size=CARD):
         interaction=dict(INTERACTION, dragR=R + 14 + 8),
         readout=readout_layout(),
         nameHotspot=dict(x=16 + (W - 32) / 2 - 80, y=18, w=160, h=24),
+        **(dict(lamp=LAMP) if U.get("lamp") else {}),
         lcdColours=dict(on=pt.LCD["on"], bg=pt.LCD["bg"]),
-        card=dict(size, version=version(), link=link_of(size, PAGE)) if size is CARD_SINGLE else size,
+card=size,
         **geo)
 
-def generate(unit_file):
-    global ART
-    use_unit(json.load(open(unit_file))); uid = os.path.splitext(os.path.basename(unit_file))[0]
-    res = os.path.join(ROOT, "Resources", uid); ART = os.path.join(res, "art"); os.makedirs(ART, exist_ok=True)
-    save(panel(), "panel@2x.png"); save(dimple_sprite()[0], "dimple@2x.png"); save(settings_screen()[0], "settings@2x.png")
-    single_card().write_to_png(os.path.join(ART, "credits@2x.png")); font_header(); readout_font_header()
-    json.dump(layout_of(unit_file, CARD_SINGLE), open(os.path.join(res, "layout.json"), "w"), indent=1)
-    prev = os.path.join(ROOT, "docs", "build"); os.makedirs(prev, exist_ok=True); out = lambda n: os.path.join(prev, f"{uid}_{n}.png")
-    panel(True).s.write_to_png(out("main"))
-    p = panel(True); draw_readout(p, U["readout"]["shown"]); p.s.write_to_png(out("readout"))
-    f = LCD_COLS // len(U["soft"])
-    lines = [n.ljust(LCD_COLS - len(v)) + v for n, v in U["rows"]] + ["".join(s.center(f) for s in U["soft"])]
-    settings_screen(lines, 0)[0].s.write_to_png(out("settings"))
-    print(f"wrote Resources/{uid} (layout.json, art), Source/rack/LcdFont.h, ReadoutFont.h, docs/build/{uid}_*.png")
-
-def main():
-    ids = sys.argv[1:]
-    for f in [os.path.join(UNITS, i + ".json") for i in ids] if ids else sorted(glob.glob(os.path.join(UNITS, "*.json"))): generate(f)
-
-if __name__ == "__main__":
-    main()

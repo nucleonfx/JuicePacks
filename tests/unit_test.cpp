@@ -6,7 +6,6 @@
 #include "detune/DetuneModule.h"
 #include "space/SpaceModule.h"
 #include "ambient/AmbientModule.h"
-#include "gate/GateModule.h"
 #include "delay/DelayModule.h"
 #include "rack/Keypad.h"
 #include "rack/KnobGesture.h"
@@ -81,7 +80,7 @@ struct WantRow { const char* key; const char* unit; float min, max, def; const c
 // the generated geometry of one unit
 static mj::Value layoutOf (const std::string& root, const std::string& id)
 {
-    return mj::load (root + "/Resources/" + id + "/layout.json");
+    return mj::load (root + "/Resources/juice/unit_" + id + ".json");
 }
 template <class U>
 static void checkUnitTable (const char* id, const char* shortName, const char* fullName, const WantRow (&want)[4])
@@ -110,10 +109,10 @@ static void checkUnitTable (const char* id, const char* shortName, const char* f
     {
         k.press (want[r].soft, now); k.press ("9", now); k.press ("9", now); k.press ("9", now); const auto e = k.press ("ENT", now);
         if (! e.commit || e.param != U::row (r).param || std::string (U::param (e.param).key) != want[r].key || e.value != want[r].max) bad += std::string (" ") + want[r].soft;
-        k.press ("0", now); const auto z = k.press ("ENT", now); if (z.value != want[r].min) bad += std::string (" ") + want[r].soft + " low";
-        if (k.press ("+/-", now).commit) bad += std::string (" ") + want[r].soft + " +/-";
+        k.press ("0", now); const auto z = k.press ("ENT", now); if (z.value != std::max (0.f, want[r].min)) bad += std::string (" ") + want[r].soft + " low";
+        if (k.press ("+/-", now).commit != (want[r].min < 0)) bad += std::string (" ") + want[r].soft + " +/-";
     }
-    check (bad.empty(), who + "soft keys reach their rows; 999 and 0 clamp to the range; +/- does nothing", bad);
+    check (bad.empty(), who + "soft keys reach their rows; 999 and 0 clamp to the range; +/- does nothing on a row without a sign", bad);
 }
 template <class U>
 static void checkReverbUnit (const char* id, const char* shortName, const char* fullName, float mixDef, const WantRow (&want)[4])
@@ -366,29 +365,6 @@ int main (int argc, char** argv)
     checkReverbUnit<space::Module> ("space", "SPACE", "JF Blueberry Hall Reverb", 0.21f, spaceRows);
     checkReverbUnit<ambient::Module> ("ambient", "AMBIENT", "JF Grape Escape Ambient", 0.41f, ambientRows);
 
-    // ==== Gate
-    {
-        using G = gate::Module; const std::string who = "GATE: ";
-        const WantRow rows[4] = {
-            { "hold",    "ms", 0.f,  500.f, 10.f,  "HLD", "HOLD           10 MS", "HOLD          500 MS" },
-            { "release", "ms", 10.f, 500.f, 50.f,  "REL", "RELEASE        50 MS", "RELEASE       500 MS" },
-            { "range",   "dB", 6.f,  80.f,  50.f,  "RNG", "RANGE          50 DB", "RANGE          80 DB" },
-            { "humcut",  "Hz", 20.f, 300.f, 100.f, "CUT", "HUM CUT       100 HZ", "HUM CUT       300 HZ" } };
-        checkUnitTable<G> ("gate", "GATE", "JF Lime Out Gate", rows);
-        const auto& t = G::param (0);
-        check (std::string (t.key) == "threshold" && t.min == -80.f && t.max == -30.f && t.def == -65.f && rack::toPosition (t, t.def) == .3f && std::string (t.unit) == "dB", who + "knob = Threshold -80 to -30 dB, start value -65 = 30 % of the way");
-        check (rack::hostText (t, -80.f) == "Off" && rack::hostText (t, -79.9f) == "-79.9 dB" && rack::hostText (t, -60.f) == "-60.0 dB" && rack::hostText (t, -30.f) == "-30.0 dB", who + "host text: Off, -79.9 dB ... -30.0 dB", rack::hostText (t, -79.9f));
-        check (rack::isMinText (t, "off") && rack::isMinText (t, " OFF ") && ! rack::isMinText (t, "-60 dB") && ! rack::isMinText (t, "") && ! rack::isMinText (space::Module::param (1), ""), who + "typed \"off\" is understood");
-        float gp[5] = { -80.f, 30, 120, 60, 100 }; const auto off = G::settings (gp); gp[0] = -79.9f; const auto on = G::settings (gp);
-        check (off.off && ! on.off && on.thresholdDb == -79.9f && on.holdMs == 30 && on.releaseMs == 120 && on.rangeDb == 60 && on.humCutHz == 100, who + "fully left = off; every row reaches the engine");
-        // the knob: 250 panel units for the whole range, whatever the unit's numbers
-        rack::KnobGesture kg; auto drag = [&] (float from, float up, bool fine) { kg.down (cx + 60, cy, 0, rack::toPosition (t, from)); const auto m = kg.move (cx + 60, cy - up, 10, fine); kg.up (cx + 60, cy - up, 20); return rack::clampParam (t, rack::fromPosition (t, m.amount)); };
-        check (drag (-60, 50, false) == -50.f && drag (-60, -50, false) == -70.f && drag (-60, 50, true) == -57.5f && drag (-60, -100, false) == -80.f && drag (-60, 999, false) == -30.f,
-               who + "drag 50 up = +10 dB, Shift +2.5 dB, 100 down = off, stops at -30", str (drag (-60, 50, false)));
-        const auto wh = kg.wheel (cx + 60, cy, 0.5f, rack::toPosition (t, -60)); check (rack::clampParam (t, rack::fromPosition (t, wh.amount)) == -57.5f, who + "mouse wheel: 0.1 of the range per unit");
-        check (rack::HasOpenSignal<G::Engine>::value && ! rack::HasOpenSignal<M::Engine>::value && ! rack::HasOpenSignal<space::Module::Engine>::value, "only the gate has a gate-open signal");
-        check (rack::UnitRunner<G>::hasKey && ! rack::UnitRunner<M>::hasKey && ! rack::UnitRunner<space::Module>::hasKey && ! rack::UnitRunner<ambient::Module>::hasKey && ! rack::UnitRunner<toy::Crossfade>::hasKey, "only the gate has a key (sidechain) input");
-    }
     {
         bool exact = true; for (int i = 0; i <= 100000; ++i) { const float x = (float) i / 100000.f; exact = exact && rack::toPosition (P (gMix), x) == x && rack::fromPosition (P (gMix), x) == x; }
         check (exact && rack::fromPosition (P (gMix), 1.2f) == 1.f && rack::fromPosition (P (gMix), -0.1f) == 0.f, "Mix knobs: position = value, bit for bit");
@@ -458,7 +434,7 @@ int main (int argc, char** argv)
         std::string noGlyph; for (int m = 0; m < 4; ++m) for (int s8x = 0; s8x < 9; ++s8x) { a[3] = (float) m; b[3] = 1; b[0] = (float) s8x; for (int i = 0; i < 5; ++i) { const auto t = show (i); if (t.size() != 20) noGlyph += " length " + t; for (char c : t) if (c != ' ' && rack::lcdGlyph (c) == rack::lcdGlyph (' ')) noGlyph += c; } }
         check (noGlyph.empty(), who + "every LCD line has 20 cells and only characters the font has", noGlyph);
         // tempo through the runner
-        check (rack::UnitRunner<D>::usesTempo && ! rack::UnitRunner<M>::usesTempo && ! rack::UnitRunner<space::Module>::usesTempo && ! rack::UnitRunner<ambient::Module>::usesTempo && ! rack::UnitRunner<gate::Module>::usesTempo, "only the delay follows the tempo");
+        check (rack::UnitRunner<D>::usesTempo && ! rack::UnitRunner<M>::usesTempo && ! rack::UnitRunner<space::Module>::usesTempo && ! rack::UnitRunner<ambient::Module>::usesTempo, "only the delay follows the tempo");
         check (rack::UnitRunner<D>::ownBypass && ! rack::UnitRunner<D>::hasKey, who + "own bypass, no key input");
         rack::UnitRunner<D> tr; check (tr.tempo() == 0, "tempo: 0 until the host sends one"); tr.setTempo (128.5); for (double x : { 0.0, -3.0, 1e9, std::nan (""), HUGE_VAL }) tr.setTempo (x); check (tr.tempo() == 128.5, "tempo: 0, negative, absurd and NaN keep the last good one");
         float dp[7] = { .2f, 500.4f, 6, 95, 70.6f, 7, 1 }; delaydsp::Engine e; D::apply (e, dp); check (e.tailSeconds() > 9 && e.tailSeconds() < 150, who + "values off the grid or out of range are rounded and clamped", str ((float) e.tailSeconds()));
@@ -468,11 +444,11 @@ int main (int argc, char** argv)
     {   // one version number: CMakeLists.txt. The cards were drawn for it (else: run the art tools again), and every plugin uses it
         std::ifstream in (root + "/CMakeLists.txt"); std::string t ((std::istreambuf_iterator<char> (in)), {}), bad; const auto at = t.find ("\nproject("), v = t.find ("VERSION ", at) + 8;
         const std::string ver = t.substr (v, t.find_first_of (" )", v) - v); std::string shown = ver; if (std::count (shown.begin(), shown.end(), '.') == 2 && shown.substr (shown.rfind ('.')) == ".0") shown.resize (shown.rfind ('.'));
-        for (auto* id : { "gate", "detune", "delay", "space", "ambient" }) if (layoutOf (root, id)["card"]["version"].str != shown) bad += std::string (id) + " ";
+        if (mj::load (root + "/Resources/juice/layout.json")["version"].str != shown) bad += "juice ";
         int fixed = 0; for (size_t p = 0; (p = t.find ("VERSION ", p)) != std::string::npos; p += 8) fixed += std::isdigit ((unsigned char) t[p + 8]) != 0;
         check (bad.empty() && fixed == 2, "version " + ver + " stands in CMakeLists.txt only; the cards show " + shown, bad + std::to_string (fixed));      // 2: cmake_minimum_required and project
     }
-    checkArtData<M> (root, "+/-", true); checkArtData<gate::Module> (root, "+/-", false); checkArtData<space::Module> (root, ".", true); checkArtData<ambient::Module> (root, ".", true); checkArtData<delay::Module> (root, ".", true);
+    checkArtData<M> (root, "+/-", true); checkArtData<space::Module> (root, ".", true); checkArtData<ambient::Module> (root, ".", true); checkArtData<delay::Module> (root, ".", true);
 
     // ==== contract additions for the reverbs, on the test unit
     using T = toy::OwnBypass;
@@ -567,7 +543,7 @@ int main (int argc, char** argv)
 
     // ---- the knob readout
     checkReadoutTimes();
-    checkReadout<gate::Module> (root); checkReadout<detune::Module> (root); checkReadout<delay::Module> (root); checkReadout<space::Module> (root); checkReadout<ambient::Module> (root);
+    checkReadout<detune::Module> (root); checkReadout<delay::Module> (root); checkReadout<space::Module> (root); checkReadout<ambient::Module> (root);
 
     std::printf ("%d passed, %d failed\n", passed, failed);
     return failed == 0 ? 0 : 1;

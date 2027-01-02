@@ -2,7 +2,6 @@
 // parameter, the check that the LCD shows every value of every row, and the knob readout on the panel.
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
-#include "rack/UnitProcessor.h"
 #include "rack/UnitEditor.h"
 #include "rack/ScaledImage.h"
 #include <cstdio>
@@ -102,6 +101,7 @@ template <class M> static void ownArt (const rack::UnitArt& art, const juce::Str
 // The wheel at a smaller window: the picture is made smaller properly, no spokes
 template <class P> static void sharpWheel (P& p, const juce::String& who)
 {
+    struct Down { P& p; float was; ~Down() { p.setPlain (0, was); } } down { p, p.getPlain (0) }; p.setPlain (0, p.info (0).min);      // the dimple out of the way: lower left
     std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto& panel = dynamic_cast<rack::UnitEditor*> (ed.get())->getPanel(); const rack::UnitResources res (p.art());
     const float s = 0.8f; const int w = 288, h = 320; const auto got = panel.createComponentSnapshot (panel.getLocalBounds(), true, s), want = rack::resampled (res.panel.original(), w, h); int differ = 0; long n = 0;
     for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x)     // the part of the wheel right of the centre, where nothing moves
@@ -145,13 +145,6 @@ template <class P> static void cleanSound (P& p, const juce::String& who)
     auto d = loud(); run (d); check (fine && d.getMagnitude (0, N) > .05f, who + "broken samples in the input: silence for those samples, then the plugin goes on");
 }
 
-// all of the above on a fresh plugin
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
-template <class M> [[maybe_unused]] static void freshPlugin()
-{
-    const juce::String who = juce::String (M::shortName) + ": "; const auto fresh = [] { return std::unique_ptr<juce::AudioProcessor> (createPluginFilter()); };
-    auto a = fresh(); windowAndHost (dynamic_cast<rack::UnitProcessor<M>&> (*a), who); auto b = fresh(); cleanSound (dynamic_cast<rack::UnitProcessor<M>&> (*b), who);
-}
 
 // The display as push buttons: a click anywhere on a line, or on a short name in the bottom line, does what the button of that line does,
 // also to a number that is being typed; it does not close SETTINGS and it changes no value. `at` = middle of each key by name.
